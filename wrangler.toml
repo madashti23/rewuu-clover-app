@@ -1,0 +1,23 @@
+# Cloudflare Worker configuration for Rewuu Feedback Forms for Clover.
+# Free plan only: one Worker, one KV namespace, zero paid features, zero dependencies.
+
+name = "rewuu-clover-app"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# Public HTTPS callback URL registered with the Clover developer app (not a secret).
+REDIRECT_URI = "https://rewuu-clover-app.madashti23.workers.dev/oauth/callback"
+
+# KV namespace that stores the Clover merchant connection (merchant id, tokens).
+[[kv_namespaces]]
+binding = "CLOVER_KV"
+id = "947d2bc0432b46359db43b4ce6e7899a"
+
+# Secrets — set with `npx wrangler secret put <NAME>` and never commit them:
+#   CLOVER_CLIENT_ID          OAuth 2.0 client ID from the Clover developer dashboard
+#   CLOVER_CLIENT_SECRET      OAuth 2.0 client secret from the Clover developer dashboard
+#   CLOVER_WEBHOOK_AUTH_CODE  Clover Auth Code shown in the app's Webhooks settings
+#   REWUU_SYNC_SECRET         Shared secret for POST /webhooks/clover (Bearer or HMAC-SHA256)
+#   REWUU_API_KEY             API key for https://rewuu.com/api/rest/v1/events

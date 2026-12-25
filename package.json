@@ -1,0 +1,18 @@
+{
+  "name": "rewuu-clover-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rewuu Feedback Forms for Clover: a zero-dependency Cloudflare Worker implementing a public Clover App Market OAuth 2.0 integration that forwards completed order and payment events to Rewuu Feedback Forms.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "scan:wording": "node scripts/wording-scan.mjs",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy"
+  },
+  "dependencies": {}
+}
