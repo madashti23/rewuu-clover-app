@@ -297,6 +297,20 @@ test('POST /webhooks/clover rejects a wrong auth code', async () => {
   assert.equal(response.status, 401);
 });
 
+test('POST /webhooks/clover completes the Clover verification handshake', async () => {
+  const worker = createWorker();
+  const env = envFor({ CLOVER_WEBHOOK_AUTH_CODE: '', REWUU_SYNC_SECRET: '' });
+  const response = await worker.fetch(
+    post('/webhooks/clover', { verificationCode: 'verify-code-123' }),
+    env,
+  );
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.ok, true);
+  assert.equal(data.verified, true);
+  assert.equal(env.CLOVER_KV.store.get('clover:verification_code'), 'verify-code-123');
+});
+
 test('POST /webhooks/clover accepts the Clover Auth Code header and forwards events', async () => {
   const calls = [];
   const worker = createWorker({

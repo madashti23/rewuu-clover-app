@@ -589,6 +589,29 @@ async function handleWebhook(request, env, fetchImpl) {
     return json({ ok: false, error: 'Unreadable request body' }, { status: 400 });
   }
 
+  // Clover sends a one-time verification POST (only a verificationCode field)
+  // when an app's webhook URL is saved in the Developer Dashboard. No auth
+  // header is attached yet, so this narrow handshake is accepted separately
+  // and the code is stored in KV for the developer to paste into Clover.
+  let verificationBody = null;
+  try {
+    verificationBody = JSON.parse(bodyText);
+  } catch {
+    verificationBody = null;
+  }
+  if (
+    verificationBody &&
+    typeof verificationBody === 'object' &&
+    typeof verificationBody.verificationCode === 'string' &&
+    !verificationBody.type &&
+    !verificationBody.merchants
+  ) {
+    if (env.CLOVER_KV && typeof env.CLOVER_KV.put === 'function') {
+      await env.CLOVER_KV.put('clover:verification_code', verificationBody.verificationCode);
+    }
+    return json({ ok: true, verified: true });
+  }
+
   const auth = await authenticateCloverWebhook(request, env, bodyText);
   if (!auth.ok) return json({ ok: false, error: auth.error }, { status: auth.status });
 
